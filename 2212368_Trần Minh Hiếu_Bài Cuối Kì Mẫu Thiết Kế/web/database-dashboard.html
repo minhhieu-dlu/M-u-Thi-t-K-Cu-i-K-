@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Dashboard - HieuTech Store</title>
+    
+    <!-- Kiểm tra quyền truy cập NGAY LẬP TỨC -->
+    <script>
+        // Chạy ngay khi trang bắt đầu load
+        (function() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userRole = localStorage.getItem('userRole');
+            
+            // Nếu chưa đăng nhập hoặc không phải admin, redirect ngay
+            if (!isLoggedIn || userRole !== 'admin') {
+                alert('⚠️ Vui lòng đăng nhập với tài khoản Admin để truy cập trang này!');
+                window.location.replace('login.html');
+            }
+        })();
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .badge-creditcard {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .badge-paypal {
+            background: #0070ba;
+            color: white;
+        }
+
+        .badge-momo {
+            background: #a50064;
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .chart-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .chart-label {
+            width: 150px;
+            font-weight: 600;
+        }
+
+        .chart-bar-fill {
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .price {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContent">
+        <div class="header">
+            <h1>Database Dashboard</h1>
+            <p class="subtitle">Quản lý Database</p>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Trang chủ</a>
+                <a href="shop.html" class="nav-link">Cửa hàng</a>
+                <a href="payment.html" class="nav-link">Thanh toán</a>
+                <a href="#" class="nav-link" onclick="handleLogout()">Đăng xuất</a>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Sản phẩm</h3>
+                <div class="stat-value" id="totalProducts">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Đơn hàng</h3>
+                <div class="stat-value" id="totalOrders">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Giao dịch</h3>
+                <div class="stat-value" id="totalTransactions">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Doanh thu</h3>
+                <div class="stat-value" id="totalRevenue">0₫</div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="section">
+            <h2>⚙️ Thao tác Database</h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="refreshData()">🔄 Làm mới</button>
+                <button class="btn btn-success" onclick="exportDB()">📥 Export Database</button>
+                <button class="btn btn-danger" onclick="resetDB()">🔄 Reset Database</button>
+                <button class="btn btn-danger" onclick="clearDB()">🗑️ Xóa toàn bộ</button>
+            </div>
+        </div>
+
+        <!-- Strategy Statistics -->
+        <div class="section">
+            <h2>📊 Thống kê Strategy Pattern (Thanh toán)</h2>
+            <div id="strategyStats" class="chart-container">
+                <div class="empty-state">
+                    <p>Chưa có giao dịch nào. Hãy thử thanh toán một đơn hàng!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <div class="section">
+            <h2>📦 Danh sách Sản phẩm</h2>
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Category</th>
+                        <th>Giá</th>
+                        <th>Tồn kho</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody id="productsBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Orders -->
+        <div class="section">
+            <h2>🛒 Danh sách Đơn hàng</h2>
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Số lượng SP</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Transactions -->
+        <div class="section">
+            <h2>💳 Lịch sử Giao dịch (Strategy Pattern)</h2>
+            <table id="transactionsTable">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Số tiền</th>
+                        <th>Strategy</th>
+                        <th>Trạng thái</th>
+                        <th>Thời gian</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="simple-database.js"></script>
+    <script>
+        // Kiểm tra quyền Admin
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userRole = localStorage.getItem('userRole');
+            
+            // Chỉ cho phép admin truy cập
+            if (!isLoggedIn || userRole !== 'admin') {
+                alert('⚠️ Chỉ Admin mới được truy cập trang này!\n\nVui lòng đăng nhập với tài khoản Admin.');
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            return true;
+        }
+
+        function handleLogout() {
+            // Xóa thông tin đăng nhập
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('username');
+            localStorage.removeItem('userRole');
+            sessionStorage.removeItem('isAdminLoggedIn');
+            
+            // Chuyển về trang login
+            window.location.href = 'login.html';
+        }
+
+        // Kiểm tra quyền khi trang load
+        window.addEventListener('load', () => {
+            if (checkAuth()) {
+                refreshData();
+            }
+        });
+
+        function refreshData() {
+            loadStatistics();
+            loadProducts();
+            loadOrders();
+            loadTransactions();
+            loadStrategyStatistics();
+        }
+
+        function loadStatistics() {
+            const products = db.getAllProducts();
+            const orders = db.getAllOrders();
+            const transactions = db.getAllTransactions();
+            const revenue = db.getTotalRevenue();
+
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalTransactions').textContent = transactions.length;
+            document.getElementById('totalRevenue').textContent = formatCurrency(revenue);
+        }
+
+        function loadProducts() {
+            const products = db.getAllProducts();
+            const tbody = document.getElementById('productsBody');
+            
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Chưa có sản phẩm nào</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.category}</td>
+                    <td class="price">${formatCurrency(p.price)}</td>
+                    <td>${p.stock}</td>
+                    <td><span class="badge badge-success">Active</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function loadOrders() {
+            const orders = db.getAllOrders();
+            const tbody = document.getElementById('ordersBody');
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Chưa có đơn hàng nào</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(o => `
+                <tr>
+                    <td>${o.orderNumber}</td>
+                    <td>${o.customerName}</td>
+                    <td>${o.items.length} SP</td>
+                    <td class="price">${formatCurrency(o.totalAmount)}</td>
+                    <td><span class="badge badge-${o.status === 'COMPLETED' ? 'success' : 'danger'}">${o.status}</span></td>
+                    <td>${formatDate(o.createdAt)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function loadTransactions() {
+            const transactions = db.getAllTransactions();
+            const tbody = document.getElementById('transactionsBody');
+            
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Chưa có giao dịch nào</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = transactions.map(t => `
+                <tr>
+                    <td>${t.orderNumber}</td>
+                    <td>${t.customerName}</td>
+                    <td class="price">${formatCurrency(t.amount)}</td>
+                    <td><span class="badge badge-${t.paymentStrategy.toLowerCase()}">${t.paymentStrategy}</span></td>
+                    <td><span class="badge badge-${t.status === 'SUCCESS' ? 'success' : 'danger'}">${t.status}</span></td>
+                    <td>${formatDate(t.createdAt)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function loadStrategyStatistics() {
+            const stats = db.getStrategyStatistics();
+            const container = document.getElementById('strategyStats');
+            
+            if (stats.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Chưa có giao dịch nào. Hãy thử thanh toán!</p></div>';
+                return;
+            }
+
+            const maxUses = Math.max(...stats.map(s => s.totalUses));
+            
+            container.innerHTML = stats.map(s => `
+                <div class="chart-bar">
+                    <div class="chart-label">${s.strategy}</div>
+                    <div class="chart-bar-fill" style="width: ${(s.totalUses / maxUses) * 100}%">
+                        ${s.totalUses} lần - ${formatCurrency(s.totalRevenue)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportDB() {
+            db.exportDatabase();
+            alert('✅ Database đã được export thành công!');
+        }
+
+        function resetDB() {
+            if (confirm('⚠️ Bạn có chắc muốn reset database về trạng thái ban đầu?\n(13 sản phẩm mẫu, xóa orders & transactions)')) {
+                db.resetDatabase();
+                refreshData();
+                alert('✅ Database đã được reset!');
+            }
+        }
+
+        function clearDB() {
+            if (confirm('🗑️ Bạn có CHẮC CHẮN muốn XÓA TOÀN BỘ database?\n(Không thể hoàn tác!)')) {
+                if (confirm('⚠️ Xác nhận lần cuối: XÓA TẤT CẢ?')) {
+                    db.clearDatabase();
+                    window.location.reload();
+                }
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleString('vi-VN');
+        }
+    </script>
+</body>
+</html>

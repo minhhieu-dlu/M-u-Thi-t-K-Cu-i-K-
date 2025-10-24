@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - HieuTech Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        /* Order Summary */
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .order-item-info h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .order-item-price {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .order-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            text-align: right;
+        }
+
+        .order-total h3 {
+            color: #2c3e50;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .order-total .total-amount {
+            color: #667eea;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: grid;
+            gap: 15px;
+        }
+
+        .payment-method {
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .payment-method:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .payment-method.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .payment-icon {
+            font-size: 40px;
+        }
+
+        .payment-info h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .payment-info p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        /* Payment Form */
+        .payment-form {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 500px;
+            }
+        }
+
+        .payment-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Confirm Button */
+        .btn-confirm {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-confirm:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Success Modal */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: zoomIn 0.5s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-content h2 {
+            color: #27ae60;
+            margin-bottom: 15px;
+        }
+
+        .success-content p {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn-back-shop {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-back-shop:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .strategy-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 10px;
+        }
+
+        .strategy-info h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .strategy-info p {
+            color: #5a6c7d;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>💳 Thanh toán</h1>
+            </div>
+            <a href="shop.html" class="back-btn">← Quay lại cửa hàng</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Order Summary -->
+        <div class="card">
+            <h2>📦 Đơn hàng của bạn</h2>
+            <div id="orderItems"></div>
+            <div class="order-total">
+                <h3>Tổng cộng:</h3>
+                <div class="total-amount" id="totalAmount">0 VND</div>
+            </div>
+
+            <!-- Strategy Pattern Info -->
+            <div class="strategy-info">
+                <h4>🎯 Strategy Design Pattern</h4>
+                <p>
+                    Hệ thống thanh toán này sử dụng <strong>Strategy Pattern</strong>. 
+                    Mỗi phương thức thanh toán là một "Strategy" riêng biệt, có thể được 
+                    thay đổi linh hoạt tại thời điểm chạy mà không cần sửa đổi code gốc.
+                </p>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="card">
+            <h2>💳 Chọn phương thức thanh toán</h2>
+            
+            <div class="payment-methods">
+                <!-- Credit Card Payment Strategy -->
+                <div class="payment-method" onclick="selectPaymentMethod('creditcard')">
+                    <div class="payment-icon">💳</div>
+                    <div class="payment-info">
+                        <h3>Thẻ tín dụng</h3>
+                        <p>Thanh toán an toàn với Visa, MasterCard</p>
+                    </div>
+                </div>
+
+                <!-- PayPal Payment Strategy -->
+                <div class="payment-method" onclick="selectPaymentMethod('paypal')">
+                    <div class="payment-icon">🅿️</div>
+                    <div class="payment-info">
+                        <h3>PayPal</h3>
+                        <p>Thanh toán nhanh chóng qua tài khoản PayPal</p>
+                    </div>
+                </div>
+
+                <!-- MoMo Payment Strategy -->
+                <div class="payment-method" onclick="selectPaymentMethod('momo')">
+                    <div class="payment-icon">📱</div>
+                    <div class="payment-info">
+                        <h3>Ví MoMo</h3>
+                        <p>Thanh toán tiện lợi qua ví điện tử MoMo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit Card Form -->
+            <div class="payment-form" id="creditcard-form">
+                <h3>Thông tin thẻ tín dụng</h3>
+                <div class="form-group">
+                    <label>Tên chủ thẻ</label>
+                    <input type="text" id="cc-name" placeholder="TRAN MINH HIEU" required>
+                </div>
+                <div class="form-group">
+                    <label>Số thẻ</label>
+                    <input type="text" id="cc-number" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ngày hết hạn</label>
+                        <input type="text" id="cc-expiry" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="text" id="cc-cvv" placeholder="123" maxlength="3" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PayPal Form -->
+            <div class="payment-form" id="paypal-form">
+                <h3>Thông tin tài khoản PayPal</h3>
+                <div class="form-group">
+                    <label>Email PayPal</label>
+                    <input type="email" id="paypal-email" placeholder="hieutran.dev@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="paypal-password" placeholder="Nhập mật khẩu PayPal" required>
+                </div>
+            </div>
+
+            <!-- MoMo Form -->
+            <div class="payment-form" id="momo-form">
+                <h3>Thông tin ví MoMo</h3>
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="tel" id="momo-phone" placeholder="0909123456" maxlength="10" required>
+                </div>
+                <div class="form-group">
+                    <label>Mã xác thực (OTP sẽ được gửi đến số điện thoại)</label>
+                    <input type="text" id="momo-otp" placeholder="Nhập mã OTP" maxlength="6">
+                </div>
+            </div>
+
+            <button class="btn-confirm" id="btnConfirm" onclick="processPayment()" disabled>
+                Xác nhận thanh toán
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h2>Thanh toán thành công!</h2>
+            <p id="successMessage"></p>
+            <button class="btn-back-shop" onclick="backToShop()">Quay lại cửa hàng</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let selectedPaymentMethod = null;
+
+        // Payment Strategy Classes (JavaScript implementation)
+        class PaymentStrategy {
+            pay(amount) {
+                throw new Error("Method 'pay()' must be implemented");
+            }
+        }
+
+        class CreditCardPayment extends PaymentStrategy {
+            constructor(name, cardNumber, cvv, expiry) {
+                super();
+                this.name = name;
+                this.cardNumber = cardNumber;
+                this.cvv = cvv;
+                this.expiry = expiry;
+            }
+
+            pay(amount) {
+                return {
+                    success: true,
+                    method: "Thẻ tín dụng",
+                    message: `Thanh toán ${formatPrice(amount)} VND bằng thẻ tín dụng thành công!\n` +
+                            `Chủ thẻ: ${this.name}\n` +
+                            `Số thẻ: **** **** **** ${this.cardNumber.slice(-4)}`
+                };
+            }
+        }
+
+        class PaypalPayment extends PaymentStrategy {
+            constructor(email, password) {
+                super();
+                this.email = email;
+                this.password = password;
+            }
+
+            pay(amount) {
+                return {
+                    success: true,
+                    method: "PayPal",
+                    message: `Thanh toán ${formatPrice(amount)} VND qua PayPal thành công!\n` +
+                            `Tài khoản: ${this.email}\n` +
+                            `Xác thực thành công.`
+                };
+            }
+        }
+
+        class MoMoPayment extends PaymentStrategy {
+            constructor(phoneNumber, otp) {
+                super();
+                this.phoneNumber = phoneNumber;
+                this.otp = otp;
+            }
+
+            pay(amount) {
+                return {
+                    success: true,
+                    method: "Ví MoMo",
+                    message: `Thanh toán ${formatPrice(amount)} VND qua MoMo thành công!\n` +
+                            `Số điện thoại: ${this.phoneNumber}\n` +
+                            `Giao dịch đã được xác nhận.`
+                };
+            }
+        }
+
+        // ShoppingCart Context (uses Strategy Pattern)
+        class ShoppingCart {
+            constructor() {
+                this.items = [];
+                this.paymentStrategy = null;
+            }
+
+            setPaymentStrategy(strategy) {
+                this.paymentStrategy = strategy;
+            }
+
+            calculateTotal() {
+                return this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            }
+
+            checkout() {
+                if (!this.paymentStrategy) {
+                    throw new Error("Vui lòng chọn phương thức thanh toán!");
+                }
+
+                const totalAmount = this.calculateTotal();
+                return this.paymentStrategy.pay(totalAmount);
+            }
+        }
+
+        // Khởi tạo
+        const shoppingCart = new ShoppingCart();
+
+        function init() {
+            // Kiểm tra đăng nhập
+            if (localStorage.getItem('isLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Load giỏ hàng
+            const savedCart = localStorage.getItem('cart');
+            if (!savedCart) {
+                alert('⚠️ Giỏ hàng trống!');
+                window.location.href = 'shop.html';
+                return;
+            }
+
+            cart = JSON.parse(savedCart);
+            shoppingCart.items = cart;
+            displayOrder();
+        }
+
+        function displayOrder() {
+            const orderItemsDiv = document.getElementById('orderItems');
+            
+            orderItemsDiv.innerHTML = cart.map(item => `
+                <div class="order-item">
+                    <div class="order-item-info">
+                        <h4>${item.icon} ${item.name}</h4>
+                        <p class="order-item-price">
+                            ${formatPrice(item.price)} VND x ${item.quantity} = 
+                            <strong>${formatPrice(item.price * item.quantity)} VND</strong>
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('totalAmount').textContent = formatPrice(total) + ' VND';
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+
+            // Remove active class from all methods
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Add active class to selected method
+            event.currentTarget.classList.add('active');
+
+            // Hide all forms
+            document.querySelectorAll('.payment-form').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Show selected form
+            document.getElementById(method + '-form').classList.add('active');
+
+            // Enable confirm button
+            document.getElementById('btnConfirm').disabled = false;
+        }
+
+        function processPayment() {
+            if (!selectedPaymentMethod) {
+                alert('⚠️ Vui lòng chọn phương thức thanh toán!');
+                return;
+            }
+
+            let paymentStrategy;
+
+            // Create appropriate Strategy based on selection
+            switch(selectedPaymentMethod) {
+                case 'creditcard':
+                    const ccName = document.getElementById('cc-name').value;
+                    const ccNumber = document.getElementById('cc-number').value;
+                    const ccCvv = document.getElementById('cc-cvv').value;
+                    const ccExpiry = document.getElementById('cc-expiry').value;
+
+                    if (!ccName || !ccNumber || !ccCvv || !ccExpiry) {
+                        alert('⚠️ Vui lòng điền đầy đủ thông tin thẻ!');
+                        return;
+                    }
+
+                    paymentStrategy = new CreditCardPayment(ccName, ccNumber, ccCvv, ccExpiry);
+                    break;
+
+                case 'paypal':
+                    const ppEmail = document.getElementById('paypal-email').value;
+                    const ppPassword = document.getElementById('paypal-password').value;
+
+                    if (!ppEmail || !ppPassword) {
+                        alert('⚠️ Vui lòng điền đầy đủ thông tin PayPal!');
+                        return;
+                    }
+
+                    paymentStrategy = new PaypalPayment(ppEmail, ppPassword);
+                    break;
+
+                case 'momo':
+                    const momoPhone = document.getElementById('momo-phone').value;
+                    const momoOtp = document.getElementById('momo-otp').value || '123456';
+
+                    if (!momoPhone) {
+                        alert('⚠️ Vui lòng nhập số điện thoại!');
+                        return;
+                    }
+
+                    paymentStrategy = new MoMoPayment(momoPhone, momoOtp);
+                    break;
+            }
+
+            // Set strategy to cart and execute payment
+            shoppingCart.setPaymentStrategy(paymentStrategy);
+
+            try {
+                const result = shoppingCart.checkout();
+                
+                if (result.success) {
+                    // Show success modal
+                    document.getElementById('successMessage').textContent = result.message;
+                    document.getElementById('successModal').style.display = 'block';
+
+                    // Clear cart
+                    localStorage.removeItem('cart');
+                }
+            } catch (error) {
+                alert('❌ Lỗi: ' + error.message);
+            }
+        }
+
+        function backToShop() {
+            window.location.href = 'shop.html';
+        }
+
+        function formatPrice(price) {
+            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // Format card number input
+        document.addEventListener('DOMContentLoaded', function() {
+            const ccNumber = document.getElementById('cc-number');
+            if (ccNumber) {
+                ccNumber.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s/g, '');
+                    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    e.target.value = formattedValue;
+                });
+            }
+
+            const ccExpiry = document.getElementById('cc-expiry');
+            if (ccExpiry) {
+                ccExpiry.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+        });
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

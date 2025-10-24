@@ -1,0 +1,8 @@
+{
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "liveServer.settings.root": "/web",
+    "liveServer.settings.file": "index.html",
+    "liveServer.settings.port": 5500,
+    "liveServer.settings.CustomBrowser": "chrome"
+}
